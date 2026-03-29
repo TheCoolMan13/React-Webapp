@@ -1,27 +1,25 @@
 import { useEffect, useState } from 'react';
 import './App.css'
 import Card from './Card';
-
-
+import { getUsers } from './services/getUsers';
+import { addUsers } from './services/addUsers';
 
 function App() {
 
   const [users, setUsers] = useState([]);
 
   useEffect(() => {
-    const getUsersFromBackend = async () => {
+    // We still need a quick async wrapper function because useEffect itself cannot be async
+    const loadData = async () => {
+      // Call your service file and wait for the data to come back
+      const fetchedUsers = await getUsers();
 
-      try {
-        const response = await fetch('http://localhost:5000/api/users');
-        const data = await response.json();
+      // Update the React screen with the returned data
+      setUsers(fetchedUsers);
+    };
 
-        setUsers(data);
-      } catch (error) {
-        console.error("Failed To fetch users : ", error);
-      }
-    }
-    getUsersFromBackend();
-  }, [])
+    loadData();
+  }, []);
 
   const handleEditUser = (indexToEdit, newName, newAge) => {
     const updatedUsers = [...users];
@@ -37,37 +35,17 @@ function App() {
 
     if (name === "" || age === 0 || age === "") return;
 
-    // The package we want to send
+    // The data we want to send
     const newUser = { UserId: name, UserAge: age };
 
-    try {
-      // 1. Send the data to the Express server
-      const response = await fetch('http://localhost:5000/api/users', {
-        method: 'POST', // Tell fetch we are SENDING data, not getting it
-        headers: {
-          'Content-Type': 'application/json' // Tell the server "Hey, expect JSON formatted data!"
-        },
-        body: JSON.stringify(newUser) // Convert our React object into a JSON string for the trip
-      });
+    // 3. Hand the data to your service file and wait for it to finish
+    const isSuccess = await addUsers(newUser);
 
-      // 2. Check if the server accepted it
-      if (response.ok) {
-        // Optional: Read the success message from the server
-        const result = await response.json();
-        console.log(result.message);
-
-        // 3. The server saved it! Now update the React screen
-        setUsers([...users, newUser]);
-
-        // 4. Clear the input boxes
-        setName('');
-        setAge('');
-      } else {
-        console.error("Something went wrong on the server!");
-      }
-
-    } catch (error) {
-      console.error("Could not connect to the server:", error);
+    // 4. If the service file says it worked, THEN update the screen!
+    if (isSuccess) {
+      setUsers([...users, newUser]); // Update the list on screen
+      setName('');                   // Clear the name box
+      setAge('');                    // Clear the age box
     }
   }
 
