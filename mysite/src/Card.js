@@ -11,7 +11,7 @@ function Card(props) {
     // 3. The function that runs when you hit "Save"
     const saveChanges = () => {
         // Send the new data UP to App.js using the prop function
-        props.onEdit(props.index, editName, editAge);
+        props.onEdit(props.id, editName, editAge);
         // Turn off edit mode
         setIsEditing(false);
     };
