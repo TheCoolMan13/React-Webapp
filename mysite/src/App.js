@@ -3,6 +3,7 @@ import './App.css'
 import Card from './Card';
 import { getUsers } from './services/getUsers';
 import { addUsers } from './services/addUsers';
+import { Link } from 'react-router-dom';
 
 function App() {
 
@@ -52,6 +53,12 @@ function App() {
   return (
     <div className="App">
       <div className="form-container">
+        <Link
+          to={"/secondpage"}
+          state={{ users }}
+        >
+          <button>Navigate To next page</button>
+        </Link>
         <h2>Adaugă un utilizator nou</h2>
         <form onSubmit={handleAddUser}>
           <input
