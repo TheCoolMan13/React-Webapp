@@ -4,6 +4,8 @@ import Card from './Card';
 import { getUsers } from './services/getUsers';
 import { addUsers } from './services/addUsers';
 import { Link } from 'react-router-dom';
+import { updateUser } from './services/updateUser';
+
 
 function App() {
 
@@ -22,16 +24,30 @@ function App() {
     loadData();
   }, []);
 
-  const handleEditUser = (id, newName, newAge) => {
-    const updatedUsers = users.map(user =>
-      user.id === id
-        ? { ...user, UserId: newName, UserAge: newAge }
-        : user
-    );
 
-    setUsers(updatedUsers);
+  const handleEditUser = async (id, newName, newAge) => {
+    const updatedData = {
+      UserId: newName,
+      UserAge: newAge
+    };
+
+    try {
+      // 🔥 CALL BACKEND
+      const response = await updateUser(id, updatedData);
+
+      // 🔥 UPDATE FRONTEND AFTER SUCCESS
+      const updatedUsers = users.map(user =>
+        user.id === id
+          ? { ...user, ...response.user }
+          : user
+      );
+
+      setUsers(updatedUsers);
+
+    } catch (error) {
+      console.error("Update failed:", error);
+    }
   };
-
   const [name, setName] = useState("");
   const [age, setAge] = useState('');
 
