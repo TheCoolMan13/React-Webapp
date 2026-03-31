@@ -22,11 +22,15 @@ function App() {
     loadData();
   }, []);
 
-  const handleEditUser = (indexToEdit, newName, newAge) => {
-    const updatedUsers = [...users];
-    updatedUsers[indexToEdit] = { UserId: newName, UserAge: newAge };
+  const handleEditUser = (id, newName, newAge) => {
+    const updatedUsers = users.map(user =>
+      user.id === id
+        ? { ...user, UserId: newName, UserAge: newAge }
+        : user
+    );
+
     setUsers(updatedUsers);
-  }
+  };
 
   const [name, setName] = useState("");
   const [age, setAge] = useState('');
@@ -81,10 +85,10 @@ function App() {
       Card component
       */}
       <div className='cards-component'>
-        {users.map((user, index) => (
+        {users.map((user) => (
           <Card
-            key={index}
-            index={index}
+            key={user.id}
+            id={user.id}
             UserId={user.UserId}
             UserAge={user.UserAge}
             onEdit={handleEditUser}

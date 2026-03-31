@@ -10,10 +10,30 @@ app.use(express.json()); // Allows Express to understand JSON data from React
 
 // 1. This is our temporary "Database"
 let users = [
-    { UserId: 'Mom', UserAge: 23 },
-    { UserId: 'Dad', UserAge: 25 },
-    { UserId: 'Bob', UserAge: 30 },
+    { id: 1, UserId: 'Mom', UserAge: 23 },
+    { id: 2, UserId: 'Dad', UserAge: 25 },
+    { id: 3, UserId: 'Bob', UserAge: 30 },
 ];
+
+
+app.patch('/api/users/:id', (req, res) => {
+    const id = parseInt(req.params.id);
+    const { UserId, UserAge } = req.body;
+
+    const user = users.find(u => u.id === id);
+
+    if (!user) {
+        return res.status(404).json({ message: "User not found" });
+    }
+
+    if (UserId !== undefined) user.UserId = UserId;
+    if (UserAge !== undefined) user.UserAge = UserAge;
+
+    res.json({
+        message: "User updated",
+        user
+    });
+});
 
 // 2. GET Route: Send all users to the frontend
 app.get('/api/users', (req, res) => {
@@ -21,14 +41,19 @@ app.get('/api/users', (req, res) => {
 });
 
 app.post('/api/users', (req, res) => {
-    const newUser = req.body;
+    const newUser = {
+        id: Date.now(), // quick unique id
+        ...req.body
+    };
+
     users.push(newUser);
+
     res.status(201).json({
-        message: "User successfully added to the server!",
+        message: "User added",
         user: newUser
     });
-    //res.send("POST Request Called");
-})
+});
+
 
 // 3. Start the server
 app.listen(PORT, () => {
